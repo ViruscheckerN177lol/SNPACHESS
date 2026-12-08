@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNPA CHESS | Premium Club</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050505;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #d4af37; /* Золото */
+            --accent-cyan: #00f0ff;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 15% 50%, rgba(212, 175, 55, 0.08), transparent 25%),
+                              radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.08), transparent 25%);
+        }
+
+        /* --- АНИМАЦИИ --- */
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 0.8s cubic-bezier(0.5, 0, 0, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- НАВИГАЦИЯ (GLASS) --- */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            background: rgba(5, 5, 5, 0.6);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 5%;
+        }
+
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--accent); font-weight: bold; letter-spacing: 2px; text-transform: uppercase; }
+
+        nav { display: flex; gap: 20px; align-items: center; }
+        nav a { color: var(--text-main); text-decoration: none; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; transition: 0.3s; }
+        nav a:hover { color: var(--accent); }
+
+        .lang-switch, .btn-login {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            color: var(--text-main); padding: 8px 15px; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: 0.3s; backdrop-filter: blur(5px);
+        }
+        .lang-switch:hover, .btn-login:hover { background: rgba(255,255,255,0.1); border-color: var(--accent); }
+
+        /* --- ГЛАВНЫЙ ЭКРАН --- */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; position: relative; padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display', serif; font-size: 5rem; line-height: 1.1; margin-bottom: 20px;
+            background: linear-gradient(45deg, #fff, var(--accent), var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: bgMove 5s infinite alternate; background-size: 200% auto;
+        }
+
+        @keyframes bgMove { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+        .hero p { font-size: 1.2rem; color: var(--text-muted); max-width: 600px; margin-bottom: 40px; }
+
+        .btn-primary {
+            padding: 15px 40px; background: var(--accent); color: #000;
+            text-decoration: none; font-weight: bold; border-radius: 30px;
+            text-transform: uppercase; letter-spacing: 1px; transition: 0.3s;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); border: none; cursor: pointer;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 0 30px rgba(212, 175, 55, 0.8); }
+
+        /* --- СЕКЦИИ И GLASS-КАРТОЧКИ --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 100px 20px; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 50px; text-align: center; color: #fff; }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+
+        .glass-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 40px; backdrop-filter: blur(10px);
+            transition: all 0.4s ease; position: relative; overflow: hidden;
+        }
+        .glass-card:hover { transform: translateY(-10px) scale(1.02); border-color: rgba(255,255,255,0.3); box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+        .glass-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+            transform: skewX(-25deg); transition: 0.5s;
+        }
+        .glass-card:hover::before { left: 125%; }
+
+        .glass-card h3 { font-size: 1.5rem; color: var(--accent); margin-bottom: 15px; font-family: 'Playfair Display', serif; }
+        .glass-card p { color: var(--text-muted); line-height: 1.6; }
+
+        /* --- ФИЛЬТРЫ --- */
+        .filters { display: flex; justify-content: center; gap: 15px; margin-bottom: 40px; }
+        .filter-btn {
+            background: transparent; border: 1px solid var(--glass-border); color: #fff;
+            padding: 10px 20px; border-radius: 20px; cursor: pointer; transition: 0.3s;
+        }
+        .filter-btn.active, .filter-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+        /* --- МОДАЛЬНОЕ ОКНО (ЛОГИН) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 2000;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal {
+            background: rgba(20, 20, 20, 0.8); border: 1px solid var(--glass-border);
+            padding: 40px; border-radius: 20px; width: 100%; max-width: 400px;
+            transform: scale(0.9); transition: 0.3s; position: relative;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+        .modal input {
+            width: 100%; padding: 15px; margin-bottom: 15px; background: rgba(0,0,0,0.5);
+            border: 1px solid var(--glass-border); border-radius: 10px; color: #fff; outline: none;
+        }
+        .modal input:focus { border-color: var(--accent); }
+        .close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- АДАПТИВ --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            nav { display: none; }
+            .section-title { font-size: 2rem; }
+            header { padding: 15px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">♞ SNPA CHESS</div>
+        <nav>
+            <a href="#articles" data-i18n="nav_articles">Статьи</a>
+            <a href="#training" data-i18n="nav_training">Тренировки</a>
+            <a href="#tasks" data-i18n="nav_tasks">Задачи</a>
+            <a href="#facts" data-i18n="nav_facts">Факты</a>
+        </nav>
+        <div style="display: flex; gap: 15px;">
+            <button class="lang-switch">EN</button>
+            <button class="btn-login" data-i18n="login">Войти</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1 data-i18n="hero_title">Играй в Шахматы</h1>
+        <p data-i18n="hero_subtitle">Почувствуй вкус победы в премиальном клубе. Тренируйся, решай задачи и становись гроссмейстером.</p>
+        <a href="#articles" class="btn-primary" data-i18n="hero_btn">Начать</a>
+    </section>
+
+    <div class="container reveal" id="articles">
+        <h2 class="section-title" data-i18n="sec_articles">📖 Статьи</h2>
+        <div class="grid">
+            <div class="glass-card">
+                <h3 data-i18n="art1_title">Секреты дебюта</h3>
+                <p data-i18n="art1_text">Как захватить центр и развить фигуры быстрее соперника. Разбор Испанской партии.</p>
+            </div>
+            <div class="glass-card">
+                <h3 data-i18n="art2_title">Искусство тактики</h3>
+                <p data-i18n="art2_text">Вилки, связки и двойные удары. Учимся видеть комбинации на три хода вперед.</p>
+            </div>
+            <div class="glass-card">
+                <h3 data-i18n="art3_title">Магия эндшпиля</h3>
+                <p data-i18n="art3_text">Пешечные гонки и правило квадрата. Как выигрывать даже с минимальным преимуществом.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container reveal" id="training">
+        <h2 class="section-title" data-i18n="sec_training">⚔️ Тренировки</h2>
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterTraining('all', this)" data-i18n="f_all">Все</button>
+            <button class="filter-btn" onclick="filterTraining('beginner', this)" data-i18n="f_beginner">Новичок</button>
+            <button class="filter-btn" onclick="filterTraining('pro', this)" data-i18n="f_pro">Профи</button>
+        </div>
+        <div class="grid" id="training-grid">
+            <div class="glass-card training-item beginner">
+                <h3 data-i18n="tr1_title">Основы для новичков</h3>
+                <p data-i18n="tr1_text">Учимся ходить фигурами и ставить простейшие маты.</p>
+            </div>
+            <div class="glass-card training-item pro">
+                <h3 data-i18n="tr2_title">Тактика для профи</h3>
+                <p data-i18n="tr2_text">Отработка сложных жертв и позиционного давления.</p>
+            </div>
+            <div class="glass-card training-item beginner">
+                <h3 data-i18n="tr3_title">Дебютные ловушки</h3>
+                <p data-i18n="tr3_text">Как поймать соперника в первые 5 ходов.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container reveal" id="tasks">
+        <h2 class="section-title" data-i18n="sec_tasks">🧩 Задача: Мат в 1 ход</h2>
+        <div style="display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; align-items: center;">
+            <div id="chessboard" style="display: grid; grid-template-columns: repeat(8, 60px); grid-template-rows: repeat(8, 60px); border: 2px solid var(--glass-border); border-radius: 5px; overflow: hidden; background: #222;">
+            </div>
+            <div class="glass-card" style="max-width: 400px;">
+                <h3 data-i18n="task_title">Белые начинают и ставят мат</h3>
+                <p id="task-status" data-i18n="task_status" style="margin-bottom: 20px; color: var(--accent-cyan);">Выбери фигуру, чтобы сделать ход...</p>
+                <button class="btn-primary" onclick="resetTask()" data-i18n="btn_reset" style="width: 100%;">Сбросить задачу</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal">
+            <button class="close-btn" id="closeModalBtn">×</button>
+            <h2 style="font-family: 'Playfair Display'; margin-bottom: 20px;" data-i18n="modal_title">Вход в клуб</h2>
+            <form id="loginForm">
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Пароль (мин. 6 символов)" required minlength="6">
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 10px;" data-i18n="btn_enter">Войти</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. АНИМАЦИИ
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 2. ФИЛЬТР
+        function filterTraining(level, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.training-item').forEach(item => {
+                if (level === 'all' || item.classList.contains(level)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // 3. МОДАЛЬНОЕ ОКНО (ИСПРАВЛЕНО)
+        const modal = document.getElementById('loginModal');
+        document.querySelector('.btn-login').addEventListener('click', () => {
+            modal.classList.add('active');
+        });
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            modal.classList.remove('active');
+        });
+        // Закрытие по клику вне окна
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            localStorage.setItem('chessUser', email);
+            alert(`Добро пожаловать, ${email}!`);
+            modal.classList.remove('active');
+        });
+
+        // 4. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (ИСПРАВЛЕНО)
+        const translations = {
+            ru: {
+                nav_articles: "Статьи", nav_training: "Тренировки", nav_tasks: "Задачи", nav_facts: "Факты",
+                login: "Войти", hero_title: "Играй в Шахматы", 
+                hero_subtitle: "Почувствуй вкус победы в премиальном клубе. Тренируйся, решай задачи и становись гроссмейстером.",
+                hero_btn: "Начать", sec_articles: "📖 Статьи", sec_training: "⚔️ Тренировки", sec_tasks: "🧩 Задача: Мат в 1 ход",
+                task_title: "Белые начинают и ставят мат", task_status: "Выбери фигуру, чтобы сделать ход...", btn_reset: "Сбросить задачу",
+                modal_title: "Вход в клуб", btn_enter: "Войти",
+                f_all: "Все", f_beginner: "Новичок", f_pro: "Профи",
+                art1_title: "Секреты дебюта", art1_text: "Как захватить центр...", 
+                art2_title: "Искусство тактики", art2_text: "Вилки, связки...", 
+                art3_title: "Магия эндшпиля", art3_text: "Пешечные гонки...",
+                tr1_title: "Основы для новичков", tr1_text: "Учимся ходить фигурами...",
+                tr2_title: "Тактика для профи", tr2_text: "Отработка сложных жертв...",
+                tr3_title: "Дебютные ловушки", tr3_text: "Как поймать соперника..."
+            },
+            en: {
+                nav_articles: "Articles", nav_training: "Training", nav_tasks: "Puzzles", nav_facts: "Facts",
+                login: "Log In", hero_title: "Play Chess", 
+                hero_subtitle: "Experience the taste of victory in a premium club. Train, solve puzzles and become a grandmaster.",
+                hero_btn: "Start", sec_articles: "📖 Articles", sec_training: "⚔️ Training", sec_tasks: "🧩 Puzzle: Mate in 1",
+                task_title: "White to move and mate", task_status: "Select a piece to make a move...", btn_reset: "Reset puzzle",
+                modal_title: "Club Login", btn_enter: "Sign In",
+                f_all: "All", f_beginner: "Beginner", f_pro: "Pro",
+                art1_title: "Opening Secrets", art1_text: "How to control the center...", 
+                art2_title: "Art of Tactics", art2_text: "Forks, pins...", 
+                art3_title: "Endgame Magic", art3_text: "Pawn races...",
+                tr1_title: "Beginner Basics", tr1_text: "Learn to move pieces...",
+                tr2_title: "Pro Tactics", tr2_text: "Complex sacrifices...",
+                tr3_title: "Opening Traps", tr3_text: "How to catch opponent..."
+            }
+        };
+
+        let currentLang = 'ru';
+        document.querySelector('.lang-switch').addEventListener('click', () => {
+            currentLang = currentLang === 'ru' ? 'en' : 'ru';
+            document.querySelector('.lang-switch').innerText = currentLang === 'ru' ? 'EN' : 'RU';
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) {
+                    el.innerText = translations[currentLang][key];
+                }
+            });
+        });
+
+        // 5. ИНТЕРАКТИВНАЯ ДОСКА
+        const board = document.getElementById('chessboard');
+        let selectedSquare = null;
+        
+        function initBoard() {
+            board.innerHTML = '';
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    const isDark = (row + col) % 2 === 1;
+                    square.style.backgroundColor = isDark ? '#4a5568' : '#cbd5e1';
+                    square.style.width = '60px'; square.style.height = '60px';
+                    square.style.display = 'flex'; square.style.justifyContent = 'center'; square.style.alignItems = 'center';
+                    square.style.fontSize = '40px'; square.style.cursor = 'pointer';
+                    square.dataset.row = row; square.dataset.col = col;
+
+                    // Фигуры для задачи
+                    if (row === 0 && col === 4) square.innerHTML = '<span style="color:black">♚</span>'; // Черный король
+                    if (row === 7 && col === 4) square.innerHTML = '<span style="color:white">♔</span>'; // Белый король
+                    if (row === 1 && col === 3) square.innerHTML = '<span style="color:white">♕</span>'; // Белый ферзь
+
+                    square.addEventListener('click', () => handleSquareClick(square));
+                    board.appendChild(square);
+                }
+            }
+        }
+        initBoard();
+
+        function handleSquareClick(square) {
+            if (selectedSquare) {
+                selectedSquare.style.boxShadow = 'none';
+                if (square.innerHTML === '') {
+                    square.innerHTML = selectedSquare.innerHTML;
+                    selectedSquare.innerHTML = '';
+                    
+                    if (square.dataset.row === '0' && square.dataset.col === '3') {
+                        document.getElementById('task-status').innerText = "МАТ! Вы решили задачу! 🏆";
+                        document.getElementById('task-status').style.color = "var(--accent)";
+                    } else {
+                         document.getElementById('task-status').innerText = "Неверный ход. Попробуйте еще раз!";
+                         document.getElementById('task-status').style.color = "red";
+                    }
+                }
+                selectedSquare = null;
+            } 
+            else if (square.innerHTML !== '') {
+                selectedSquare = square;
+                square.style.boxShadow = 'inset 0 0 20px var(--accent-cyan)';
+            }
+        }
+
+        function resetTask() {
+            document.getElementById('task-status').innerText = translations[currentLang].task_status;
+            document.getElementById('task-status').style.color = "var(--accent-cyan)";
+            initBoard();
+        }
+    </script>
+</body>
+</html>
